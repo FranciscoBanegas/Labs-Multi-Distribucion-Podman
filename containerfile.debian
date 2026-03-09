@@ -1,0 +1,27 @@
+FROM debian:13
+
+RUN apt update && apt install -y openssh-server sudo \
+    && mkdir -p /var/run/sshd
+
+RUN useradd -m -s /bin/bash lab \
+    && echo "lab ALL=(ALL) NOPASSWD:ALL" >> /etc/sudoers
+
+# StrictModes completo
+RUN chmod 755 /home \
+    && chmod 755 /home/lab \
+    && mkdir -p /home/lab/.ssh \
+    && chmod 700 /home/lab/.ssh
+
+COPY lab.pub /home/lab/.ssh/authorized_keys
+
+RUN chown -R lab:lab /home/lab/.ssh \
+    && chmod 600 /home/lab/.ssh/authorized_keys
+
+RUN sed -i \
+    -e 's/#PasswordAuthentication yes/PasswordAuthentication no/' \
+    -e 's/#PubkeyAuthentication yes/PubkeyAuthentication yes/' \
+    /etc/ssh/sshd_config
+
+EXPOSE 22
+CMD ["/usr/sbin/sshd","-D"]
+

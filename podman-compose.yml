@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  debian:
+    image: localhost/debian-lab
+    container_name: debian
+    networks:
+      lab:
+        ipv4_address: 10.10.10.11
+    ports:
+      - "2222:22"
+
+  ubuntu:
+    image: localhost/ubuntu-lab
+    container_name: ubuntu
+    networks:
+      lab:
+        ipv4_address: 10.10.10.12
+    ports:
+      - "2223:22"
+
+  rocky:
+    image: localhost/rocky-lab
+    container_name: rocky
+    networks:
+      lab:
+        ipv4_address: 10.10.10.13
+    ports:
+      - "2224:22"
+
+networks:
+  lab:
+    external: true
